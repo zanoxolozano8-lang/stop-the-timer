@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STOP THE TIMER</title>
+<style>
+:root{
+ --bg:#050505;
+ --panel:#101010;
+ --panel2:#171717;
+ --border:#292929;
+ --text:#f5f5f5;
+ --muted:#888;
+ --accent:#ffffff;
+ --green:#45df91;
+ --red:#ff5555;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+ height:75px;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 6%;
+}
+.logo{font-size:19px;font-weight:900;letter-spacing:3px}
+.coins{
+ background:#171717;
+ border:1px solid var(--border);
+ padding:11px 17px;
+ border-radius:9px;
+ font-weight:bold;
+}
+main{max-width:1050px;margin:auto;padding:35px 20px}
+.page{display:none}
+.page.active{display:block}
+.hero{text-align:center;margin:30px 0 38px}
+.hero h1{font-size:clamp(34px,7vw,64px);margin:0;letter-spacing:3px}
+.hero p{color:var(--muted);line-height:1.6}
+.card{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:23px;
+}
+.section-title{font-size:13px;color:var(--muted);letter-spacing:2px;margin-bottom:15px}
+.modes{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+ gap:12px;
+}
+.mode{
+ background:var(--panel2);
+ color:white;
+ border:1px solid var(--border);
+ padding:17px 10px;
+ border-radius:10px;
+ text-align:left;
+}
+.mode strong{display:block;margin-bottom:7px}
+.mode small{color:var(--muted)}
+.mode.selected{border:1px solid white;background:#222}
+.mode:disabled{opacity:.4;cursor:not-allowed}
+.primary{
+ background:white;
+ color:black;
+ border:0;
+ padding:14px 24px;
+ border-radius:8px;
+ font-weight:bold;
+}
+.secondary{
+ background:#202020;
+ color:white;
+ border:1px solid var(--border);
+ padding:12px 18px;
+ border-radius:8px;
+}
+.full{width:100%;margin-top:18px}
+.game-card{max-width:650px;margin:auto;text-align:center}
+.target-label{color:var(--muted);letter-spacing:2px;font-size:12px}
+.target{
+ font-size:clamp(42px,10vw,75px);
+ font-weight:900;
+ margin:12px 0;
+ font-variant-numeric:tabular-nums;
+}
+.timer{
+ font-size:clamp(38px,9vw,65px);
+ font-weight:bold;
+ margin:25px 0;
+ font-variant-numeric:tabular-nums;
+}
+.stop-button{
+ width:100%;
+ padding:22px;
+ border-radius:10px;
+ background:white;
+ color:black;
+ font-size:22px;
+ font-weight:900;
+ border:0;
+}
+.stop-button:disabled{opacity:.3;cursor:not-allowed}
+.game-info{color:var(--muted);font-size:13px;line-height:1.7}
+.result{margin-top:18px;padding:17px;border-radius:9px;background:#171717}
+.result.good{border:1px solid var(--green)}
+.result.bad{border:1px solid var(--red)}
+.result h2{margin:0 0 8px}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-bottom:25px;
+}
+nav button{background:#171717;color:white;border:1px solid var(--border);padding:11px 17px;border-radius:8px}
+nav button.active{background:white;color:black}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-bottom:20px;
+}
+.stat{background:var(--panel2);padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:14px 10px;border-bottom:1px solid var(--border)}
+th{font-size:12px;color:var(--muted)}
+input,select{
+ width:100%;
+ padding:13px;
+ border-radius:8px;
+ background:#080808;
+ color:white;
+ border:1px solid var(--border);
+ margin:8px 0 15px;
+}
+footer{text-align:center;color:#666;padding:30px;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:550px){
+ header{padding:0 15px}
+ main{padding:22px 12px}
+ .stats{grid-template-columns:1fr}
+ .card{padding:16px}
+ th,td{padding:11px 5px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">STOP THE TIMER.</div>
+ <div class="coins">🪙 <span id="coinCount">0</span></div>
+</header>
+
+<main>
+ <nav>
+  <button class="active" onclick="showPage('home',this)">Play</button>
+  <button onclick="showPage('leaderboard',this)">Leaderboard</button>
+  <button onclick="showPage('profile',this)">Profile</button>
+ </nav>
+
+ <section id="home" class="page active">
+  <div class="hero">
+   <h1>STOP THE TIMER.</h1>
+   <p>Watch the timer. Hit STOP at the exact target.<br>How accurate are you?</p>
+  </div>
+
+  <div class="card">
+   <div class="section-title">SELECT YOUR GAME MODE</div>
+   <div class="modes" id="modeList"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+   <div class="section-title">HOW TO PLAY</div>
+   <p class="game-info">
+    1. Choose a difficulty.<br>
+    2. The target time will appear.<br>
+    3. Press START and watch the timer.<br>
+    4. Press STOP when the timer reaches the target.<br>
+    5. Get within 0.05 seconds to earn 500 coins.
+   </p>
+   <button class="primary full" onclick="startGame()">START GAME</button>
+  </div>
+ </section>
+
+ <section id="game" class="page">
+  <div class="game-card card">
+   <div class="section-title" id="gameModeName">BEGINNER MODE</div>
+   <div class="target-label">YOUR TARGET</div>
+   <div class="target" id="targetTime">5.00s</div>
+   <div class="game-info">Stop the timer as close to the target as possible.</div>
+   <div class="timer" id="liveTimer">0.00s</div>
+   <button class="stop-button" id="stopButton" onclick="stopGame()" disabled>STOP</button>
+   <div class="game-info" id="gameMessage">Press START ROUND when ready.</div>
+   <button class="primary full" id="startRoundButton" onclick="beginRound()">START ROUND</button>
+   <div id="resultBox"></div>
+   <button class="secondary full" onclick="showPage('home')">BACK TO MODES</button>
+  </div>
+ </section>
+
+ <section id="leaderboard" class="page">
+  <div class="hero">
+   <h1>LEADERBOARD</h1>
+   <p>Players with the highest coin balances.</p>
+  </div>
+  <div class="card">
+   <table>
+    <thead><tr><th>RANK</th><th>PLAYER</th><th>COINS</th></tr></thead>
+    <tbody id="leaderboardRows"></tbody>
+   </table>
+   <p class="game-info">This starter leaderboard shows records on this browser only.</p>
+  </div>
+ </section>
+
+ <section id="profile" class="page">
+  <div class="hero"><h1>PROFILE</h1><p>Your game account.</p></div>
+  <div class="card">
+   <div class="section-title">PLAYER INFORMATION</div>
+   <label>Username</label>
+   <input id="usernameInput" maxlength="20" placeholder="Enter username">
+   <button class="primary full" onclick="saveUsername()">SAVE USERNAME</button>
+   <div class="stats" style="margin-top:20px">
+    <div class="stat"><span>COINS</span><strong id="profileCoins">0</strong></div>
+    <div class="stat"><span>ROUNDS</span><strong id="roundCount">0</strong></div>
+    <div class="stat"><span>PERFECT HITS</span><strong id="perfectCount">0</strong></div>
+   </div>
+   <button class="secondary full" onclick="resetProgress()">RESET MY PROGRESS</button>
+  </div>
+ </section>
+</main>
+
+<footer>STOP THE TIMER. — TEST YOUR ACCURACY.</footer>
+
+<script>
+const MODES=[
+ {name:"Beginner",min:1,max:10},
+ {name:"Easy",min:1,max:30},
+ {name:"Medium",min:1,max:60},
+ {name:"Hard",min:1,max:120},
+ {name:"Expert",min:1,max:300},
+ {name:"Insane",min:1,max:1000},
+ {name:"Impossible",min:1,max:10000}
+];
+
+const STORAGE="stopTimerPlayer";
+let player;
+let selectedMode=0;
+let target=0;
+let startedAt=0;
+let timerInterval=null;
+let running=false;
+
+function loadPlayer(){
+ try{
+  player=JSON.parse(localStorage.getItem(STORAGE));
+ }catch(e){player=null}
+ if(!player||typeof player.coins!=="number"){
+  player={
+   username:"Player",
+   coins:0,
+   rounds:0,
+   perfect:0
+  };
+ }
+ savePlayer();
+}
+function savePlayer(){
+ localStorage.setItem(STORAGE,JSON.stringify(player));
+ updateUI();
+}
+function updateUI(){
+ document.getElementById("coinCount").textContent=player.coins.toLocaleString();
+ document.getElementById("profileCoins").textContent=player.coins.toLocaleString();
+ document.getElementById("roundCount").textContent=player.rounds;
+ document.getElementById("perfectCount").textContent=player.perfect;
+ document.getElementById("usernameInput").value=player.username;
+ updateLeaderboard();
+}
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(page==="leaderboard")updateLeaderboard();
+}
+function renderModes(){
+ const list=document.getElementById("modeList");
+ list.innerHTML="";
+ MODES.forEach((mode,index)=>{
+  const button=document.createElement("button");
+  button.className="mode"+(index===selectedMode?" selected":"");
+  button.innerHTML="<strong>"+mode.name+"</strong><small>"+mode.min.toFixed(2)+" – "+mode.max.toFixed(2)+"s</small>";
+  button.onclick=()=>{
+   selectedMode=index;
+   renderModes();
+  };
+  list.appendChild(button);
+ });
+}
+function startGame(){
+ clearInterval(timerInterval);
+ running=false;
+ const mode=MODES[selectedMode];
+ document.getElementById("gameModeName").textContent=mode.name.toUpperCase()+" MODE";
+ target=Number((mode.min+Math.random()*(mode.max-mode.min)).toFixed(2));
+ document.getElementById("targetTime").textContent=target.toFixed(2)+"s";
+ document.getElementById("liveTimer").textContent="0.00s";
+ document.getElementById("stopButton").disabled=true;
+ document.getElementById("startRoundButton").disabled=false;
+ document.getElementById("gameMessage").textContent="Press START ROUND when ready.";
+ document.getElementById("resultBox").innerHTML="";
+ showPage("game");
+}
+function beginRound(){
+ if(running)return;
+ running=true;
+ startedAt=performance.now();
+ document.getElementById("stopButton").disabled=false;
+ document.getElementById("startRoundButton").disabled=true;
+ document.getElementById("gameMessage").textContent="Timer running. Stop at "+target.toFixed(2)+" seconds!";
+ timerInterval=setInterval(()=>{
+  const elapsed=(performance.now()-startedAt)/1000;
+  document.getElementById("liveTimer").textContent=elapsed.toFixed(2)+"s";
+ },10);
+}
+function stopGame(){
+ if(!running)return;
+ running=false;
+ clearInterval(timerInterval);
+ const elapsed=(performance.now()-startedAt)/1000;
+ const difference=Math.abs(elapsed-target);
+ const success=difference<=0.05;
+ const reward=success?500:4;
+
+ player.coins+=reward;
+ player.rounds++;
+ if(success)player.perfect++;
+ savePlayer();
+
+ document.getElementById("liveTimer").textContent=elapsed.toFixed(2)+"s";
+ document.getElementById("stopButton").disabled=true;
+ document.getElementById("startRoundButton").disabled=false;
+ document.getElementById("gameMessage").textContent="Round complete.";
+
+ const result=document.getElementById("resultBox");
+ result.innerHTML=`
+ <div class="result ${success?"good":"bad"}">
+  <h2>${success?"PERFECT HIT!":"NOT QUITE!"}</h2>
+  <p>Target: <strong>${target.toFixed(2)}s</strong></p>
+  <p>Your time: <strong>${elapsed.toFixed(2)}s</strong></p>
+  <p>Difference: <strong>${difference.toFixed(2)}s</strong></p>
+  <h2>+${reward} COINS</h2>
+  <p class="game-info">${success?"You landed within 0.05 seconds!":"You earned the participation reward."}</p>
+ </div>
+ `;
+}
+function updateLeaderboard(){
+ const rows=document.getElementById("leaderboardRows");
+ if(!rows)return;
+ const records=JSON.parse(localStorage.getItem("stopTimerLeaderboard")||"{}");
+ records[player.username]=player.coins;
+ localStorage.setItem("stopTimerLeaderboard",JSON.stringify(records));
+ const sorted=Object.entries(records).sort((a,b)=>b[1]-a[1]).slice(0,50);
+ rows.innerHTML="";
+ if(!sorted.length){
+  rows.innerHTML="<tr><td colspan='3' class='empty'>No players yet.</td></tr>";
+  return;
+ }
+ sorted.forEach((entry,index)=>{
+  const tr=document.createElement("tr");
+  const rank=document.createElement("td");
+  const name=document.createElement("td");
+  const coins=document.createElement("td");
+  rank.textContent="#"+(index+1);
+  name.textContent=entry[0];
+  coins.textContent=entry[1].toLocaleString();
+  tr.append(rank,name,coins);
+  rows.appendChild(tr);
+ });
+}
+function saveUsername(){
+ const name=document.getElementById("usernameInput").value.trim();
+ if(!name){alert("Enter a username.");return}
+ player.username=name.slice(0,20);
+ savePlayer();
+ alert("Username saved.");
+}
+function resetProgress(){
+ if(!confirm("Reset all your coins and game progress?"))return;
+ player.coins=0;
+ player.rounds=0;
+ player.perfect=0;
+ savePlayer();
+}
+loadPlayer();
+renderModes();
+updateUI();
+</script>
+</body>
+</html>
